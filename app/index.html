@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bettarr</title><script>document.documentElement.dataset.theme=localStorage.theme||"dark"</script><meta name="theme-color" content="#14171c">
+<link rel="icon" type="image/webp" href="/logo.webp"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.json" crossorigin="use-credentials">
+<style>
+:root{--bg:#14171c;--card:#1e232b;--line:#323946;--text:#eceff4;--dim:#a3adbd;--accent:#f0b84a;--btn:#123524;--ok:#6fcf97;--low:#ff9f7a;--big:#8fb8ff;--gold:#f0b84a;--special:#b9e8c4;--cut:#c96a6a;--mark:#f0b84a;color-scheme:dark}
+:root[data-theme=light]{--bg:#f6f5f1;--card:#fff;--line:#d3d5cf;--text:#171a20;--dim:#545d6b;--ok:#176b40;--low:#a8470c;--big:#1f58ad;--gold:#8a5c00;--special:#2c6e42;--cut:#9b2f2f;--mark:#8a5c00;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:9px 13px;min-height:44px}
+button{cursor:pointer}button:hover{border-color:var(--dim)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:650}
+.danger{background:#6b1f24;border-color:#8c3138;color:#fff}
+.gold{color:var(--gold);border-color:var(--gold)}.special{color:var(--special);border-color:var(--special);background:#b9e8c41f}.cut{color:var(--cut);border-color:var(--cut);background:#9b2f2f22}
+.switch{position:relative;width:52px;min-height:30px;height:30px;padding:0;border-radius:15px;background:#eceff4;border-color:#eceff4;flex:0 0 52px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#14171c}
+[data-theme=light] .switch{background:#14171c;border-color:#14171c}[data-theme=light] .switch::after{left:25px;background:#f6f5f1}
+.main{background:var(--accent);color:#191307;border-color:var(--accent);font-weight:650}
+.find{background:var(--btn);color:#fff;border-color:#3f8f68}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}nav b{margin-right:auto;font-size:19px;display:flex;align-items:center;gap:8px}
+nav button{border-color:transparent;background:none;color:var(--dim)}#pages{display:flex;gap:6px;flex-wrap:wrap}nav [aria-current=page]{color:var(--text);background:var(--card)}
+#tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#tools:empty{display:none}#tools input{flex:1 1 170px;min-width:0}
+main{padding:16px;max-width:1500px;margin:auto}.sum{color:var(--dim);margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.tile{padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column}
+.art{position:relative;aspect-ratio:2/3;background:#2a303a;display:grid;place-items:center;color:var(--dim);font-size:13px;padding:8px;text-align:center;overflow:hidden}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile div.t{padding:9px 10px 11px}.tile strong{display:block;line-height:1.25;overflow-wrap:anywhere}.dim{color:var(--dim);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin:4px 4px 0 0;white-space:nowrap}
+.low{color:var(--low);border-color:var(--low)}.big{color:var(--big);border-color:var(--big)}.ok{color:var(--ok);border-color:var(--ok)}
+dialog{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(860px,100vw - 16px);max-height:94dvh;padding:0;overflow:auto}
+dialog::backdrop{background:#000a}.bar{position:sticky;top:0;background:var(--bg);display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);z-index:1}
+.bar h2{font-size:18px;margin:0;flex:1;overflow-wrap:anywhere}.in{padding:14px}.row{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:11px;margin:0 0 9px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.box{border:1px solid var(--accent);border-radius:10px;padding:13px;margin:12px 0}
+.box label{display:block;margin-bottom:8px}.box select{width:100%}
+details{margin-bottom:10px}summary{cursor:pointer;padding:12px;background:var(--card);border-radius:10px;border:1px solid var(--line);margin-bottom:9px}
+.why{font-size:14px;color:var(--low);margin-top:5px}.empty{text-align:center;color:var(--dim);padding:50px 10px}
+progress{width:100%;accent-color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px}.stat b{display:block;font-size:26px;line-height:1.2}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:12px;align-items:start}.panel{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:13px;min-width:0}.panel h2{font-size:16px;margin:0 0 10px}
+.hbar{display:grid;grid-template-columns:92px 1fr auto;gap:8px;align-items:center;margin:7px 0;font-size:14px}.hbar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--big);min-width:2px}.hbar.zero i{display:none}
+.big-row{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0}.big-row span{min-width:0;overflow-wrap:anywhere}
+.pickbar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:2}
+.tile{position:relative}.tile.sel{border-color:var(--mark);box-shadow:inset 0 0 0 2px var(--mark)}.sel-mark{position:absolute;top:7px;left:7px;width:24px;height:24px;border-radius:6px;background:#14171ccc;border:2px solid #fff;color:#fff;display:grid;place-items:center;z-index:1}
+tr.sel td{background:#f0b84a22}.path{font-family:ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#eceff4;color:#14171c;padding:12px 18px;border-radius:10px;max-width:92vw;width:max-content;z-index:9;border:0;margin:0}#toast:not(:popover-open){display:none}
+#lib{width:100%;border-collapse:collapse;table-layout:fixed}#lib th{position:sticky;top:0;z-index:1;background:var(--bg);padding:0;text-align:left;border-bottom:1px solid var(--line)}
+#lib th button{width:100%;padding:0 2px;background:none;border:0;text-align:left;font-size:14px;font-weight:650;white-space:nowrap}#lib th.on button{color:var(--mark)}
+#lib td{border-bottom:1px solid var(--line);padding:7px 2px;vertical-align:middle;font-size:14px;overflow-wrap:anywhere}
+#lib .nm{width:100%;padding:4px 2px;background:none;border:0;text-align:left;font-size:15px;font-weight:600;line-height:1.25}#lib .nm span{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+#lib .pic{display:block;width:42px;height:63px;border-radius:5px;background:#2a303a;object-fit:cover}
+#lib .do button{display:grid;place-items:center;width:44px;height:44px;padding:0}#lib .do button+button{margin-top:6px}#lib .do svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#lib .do .none{visibility:hidden}#lib .do span{display:none}
+@media(min-width:701px){.cols main{max-width:1150px}#lib th,#lib td{padding-left:10px;padding-right:10px}#lib .do{text-align:right}#lib .do .acts2{display:flex;gap:8px;justify-content:flex-end}#lib .do button{display:block;width:auto;height:auto;min-height:44px;padding:9px 13px;flex:1 1 0;max-width:200px}#lib .do button+button{margin-top:0}#lib .do svg{display:none}#lib .do span{display:inline}#lib .pic{width:52px;height:78px}}.lowt{color:var(--low)}.goldt{color:var(--gold)}.bigt{color:var(--big)}.okt{color:var(--ok)}
+.pick label{display:flex;gap:10px;align-items:center;min-height:44px}.pick input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--accent)}.pick h3{margin:18px 0 6px;font-size:16px}.pick h3:first-child{margin-top:0}
+.cols header{position:static}@media(max-width:700px){header{position:static}main{padding:10px 8px}}
+@media(max-width:480px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}#tools select{flex:1 1 45%}nav b{flex:1}#pages{flex-basis:100%}#pages button{flex:1 1 30%;padding:8px 4px}}
+</style></head><body>
+<header><nav><b><img src="/logo.webp" alt="" width="36" height="36">Bettarr <span id="saved" class="tag ok" hidden></span></b><button class="switch" id="theme" role="switch" aria-label="Light mode"></button><div id="pages"><button data-page="home">Overview</button><button data-page="movies">Movies</button><button data-page="shows">Shows</button><button data-page="downloads">Downloads</button><button data-page="folders">Folder check</button><button data-page="settings">Settings</button></div></nav><div id="tools"></div></header>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"><div class="bar"><button id="back" hidden>Back</button><h2 id="dt"></h2><button id="close">Close</button></div><div class="in" id="body"></div></dialog>
+<dialog id="login" aria-labelledby="lt"><form class="in"><img src="/logo.webp" alt="" width="112" height="112" style="display:block;margin:0 auto"><h2 id="lt" style="text-align:center;margin:6px 0 14px">Bettarr</h2><label for="pw">Password</label><br><input id="pw" type="password" autocomplete="current-password" required style="width:100%;margin:6px 0 12px"><button class="main">Sign in</button><p class="why" role="alert"></p></form></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg'),body=$('#body');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const size=b=>b>=1e12?(b/1e12).toFixed(2)+' TB':b>=1e9?(b/1e9).toFixed(1)+' GB':Math.round(b/1e6)+' MB';
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const S=Object.assign({low:720,movie:15,episode:4,start:'movies',view:'',sort:'name',filter:'all',show:'seasons',saved:true,res:0,src:[],langs:[],flags:true,words:null,hideFailed:false,maxMovie:0,maxEp:0,main:''},JSON.parse(localStorage.shelf||'{}'));
+if(S.lang?.length&&!S.langs.length)S.langs=['English'];delete S.lang;
+const keep=()=>localStorage.shelf=JSON.stringify(S);
+$('#theme').setAttribute('aria-checked',document.documentElement.dataset.theme==='light');
+$('#theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=localStorage.theme=t;$('#theme').setAttribute('aria-checked',t==='light');document.querySelector('meta[name=theme-color]').content=t==='light'?'#f6f5f1':'#14171c'};
+// Version names to flag. Only the part after the title and year counts, so "Uncut Gems" isn't caught.
+const WORDS=[['unrated','Unrated',/unrated/],['uncensored','Uncensored',/uncensored/],['uncut','Uncut',/uncut/],['directors',"Director's cut",/director'?s?[ ._-]*(cut|edition)/],['ultimate','Ultimate cut',/ultimate[ ._-]*(cut|edition)/],['final','Final cut',/final[ ._-]*cut/],['extended','Extended',/extended/],['snyder','Snyder cut',/snyder/],['cut','Other named cuts',/(?<!theatrical[ ._-])(?<![a-z])cut(?![a-z])/],['theatrical','Theatrical',/theatrical/]];
+const tail=n=>{const m=String(n).match(/^.*?[ ._\-\[(](?:(?:19|20)\d\d(?!p)|S\d\d(?:E\d\d)*|\d{3,4}p)(?=[ ._\-\])]|$)/i);return (m?String(n).slice(m[0].length):'').toLowerCase()};
+function flags(name,edition=''){if(!S.flags)return '';const t=tail(name)+' '+edition.toLowerCase(),on=S.words||WORDS.map(w=>w[0]);
+  let hit=WORDS.filter(w=>on.includes(w[0])&&w[2].test(t));if(hit.some(w=>w[0]!=='cut'&&w[0]!=='theatrical'))hit=hit.filter(w=>w[0]!=='cut');
+  return hit.map(w=>`<span class="tag ${w[0]==='theatrical'?'cut':'special'}">${w[0]==='cut'?'Special cut':w[1]}</span>`).join('')}
+const CODES={eng:'english',fre:'french',fra:'french',spa:'spanish',ger:'german',deu:'german',ita:'italian',jpn:'japanese',kor:'korean',chi:'chinese',zho:'chinese',hin:'hindi',ben:'bengali',por:'portuguese',rus:'russian',ara:'arabic',dut:'dutch',nld:'dutch',swe:'swedish',nor:'norwegian',dan:'danish',fin:'finnish',pol:'polish',tur:'turkish',tam:'tamil',tel:'telugu',pan:'punjabi',urd:'urdu',tha:'thai'};
+const secs=t=>String(t||'').split(':').reduce((a,b)=>a*60+(+b||0),0);
+// Warnings from the file itself: wrong audio language, or a file that looks cut short or unreadable.
+function warns(f,minutes,others){if(!f)return '';let out='';
+  const heard=String(f.audioLangs||'').toLowerCase().split(/[\/,]+/).map(x=>x.trim()).filter(x=>x&&x!=='und'&&x!=='unknown').map(x=>CODES[x]||x);
+  if(S.langs.length&&heard.length&&!S.langs.some(l=>heard.some(x=>l.toLowerCase().startsWith(x)||x.startsWith(l.toLowerCase()))))out+=`<span class="tag cut">No ${esc(S.langs.join(' or '))} audio</span>`;
+  if(minutes&&secs(f.time)&&secs(f.time)<minutes*30)out+='<span class="tag cut">May be damaged: much too short</span>';
+  else if(!f.read&&others)out+='<span class="tag cut">May be damaged: can\'t be read</span>';
+  return out}
+const data={},profs={};const picked=new Set();let picking=false;let page='',filter='all',sort='name',find='',timer,view=0,stack=[];
+async function api(path,post){
+  let r;try{r=await fetch('api/'+path,post?{method:'POST',headers:{'X-Bettarr':'1','Content-Type':'application/json'},body:JSON.stringify(post)}:{})}
+  catch{throw Error("Can't reach Bettarr. Is the server on?")}
+  const j=await r.json().catch(()=>({error:'Unexpected answer ('+r.status+')'}));if(r.status===401){signIn();throw Error('Please sign in.')}if(!r.ok)throw Error(j.error);return j}
+async function job(path,post){const {job:id}=await api(path,post);for(let i=0;i<200;i++){await new Promise(r=>setTimeout(r,i<5?700:2000));const j=await api('job?id='+encodeURIComponent(id));if(j.done){if(j.error)throw Error(j.error);return j.result}}throw Error('This is taking too long. Try again.')}
+function signIn(){const d=$('#login');if(!d.open){dlg.close();d.showModal()}}
+let tt;function toast(m){const t=$('#toast');if(t.matches(':popover-open'))t.hidePopover();t.textContent=m;t.showPopover();clearTimeout(tt);tt=setTimeout(()=>t.hidePopover(),7000)}
+const isLow=f=>f&&f.res<=S.low, isBig=(f,k)=>f&&f.size>S[k]*1e9;
+const lesser=f=>f.belowGoal||isLow(f);
+const tags=(f,k,good)=>(f?`<span class="tag ${lesser(f)&&!good?'low':'ok'}">${esc(f.quality)}</span><span class="tag ${isBig(f,k)?'big':''}">${size(f.size)}</span>${flags(f.name,f.edition)}`:'<span class="tag">No file</span>')+(good?`<span class="tag ok">Good enough${f?'':', but file missing'}</span>`:'');
+const specs=f=>[f.pixels,f.video,f.hdr,f.audio,f.time].filter(Boolean).map(esc).join(' · ');
+const art=(app,m)=>`<span class="art">${esc(m.title)}<img loading="lazy" alt="" src="poster/${app}/${m.id}" onerror="this.remove()"></span>`;
+
+// The fun total, shown beside the name.
+function showSaved(){const el=$('#saved');if(!S.saved){el.hidden=true;return}
+  api('saved').then(x=>{el.textContent='Saved '+size(x.bytes)+' so far';el.hidden=!S.saved}).catch(()=>{})}
+async function go(p){page=p;picking=false;picked.clear();showSaved();view++;clearInterval(timer);document.body.classList.remove('cols');filter=S.filter;sort=S.sort;find='';clearCols();
+  document.querySelectorAll('[data-page]').forEach(b=>b.dataset.page===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#tools').innerHTML='';history.replaceState(0,'','#'+p);
+  if(p==='settings')return settings();
+  if(p==='home')return home();
+  if(p==='folders')return folderPage();
+  if(p==='downloads'){main.innerHTML='<p class="empty">Loading downloads…</p>';await downloads();timer=setInterval(()=>{if(!document.hidden){downloads();showSaved()}},10000);return}
+  tools();const v=view;main.innerHTML='<p class="empty">Loading your '+p+'…</p>';
+  try{const d=await api(p);if(v!==view)return;data[p]=d;list();if(p==='shows'){const f=await api('showfiles');d.forEach(s=>s.files=(f[s.id]||[]).map(([res,size,belowGoal])=>({res,size,belowGoal})));if(v===view)list()}}catch(e){if(v===view)main.innerHTML=`<p class="empty">${esc(e.message)}</p>`}}
+function tools(){const mv=page==='movies';
+  $('#tools').innerHTML=`<input type="search" id="find" placeholder="Find a title" aria-label="Find a title"><select id="filter" aria-label="Show"><option value="all">Show everything</option><option value="up">Can be upgraded</option><option value="low">${mv?'Low quality':'Has low quality'}</option><option value="big">${mv?'Too large':'Has too large'}</option><option value="none">${mv?'No file':'Missing episodes'}</option><option value="good">Good enough</option></select><select id="sort" aria-label="Sort"><option value="name">Sort: name</option><option value="big">Sort: largest first</option>${mv?'<option value="low">Sort: lowest quality</option><option value="rate">Sort: most GB per hour</option>':''}</select><button id="view"></button><button id="choose">Select</button>`;
+  $('#choose').onclick=()=>{picking=!picking;picked.clear();if(data[page])list()};
+  $('#filter').value=filter;$('#sort').value=sort;
+  $('#view').onclick=()=>{S.view=cols()?'grid':'cols';localStorage.shelf=JSON.stringify(S);if(data[page])list()};
+  $('#find').oninput=e=>{find=e.target.value.toLowerCase();list()};$('#filter').onchange=e=>{filter=e.target.value;list()};$('#sort').onchange=e=>{sort=e.target.value;col.sort='';list()}}
+const ups=m=>(m.files||[]).filter(f=>f.belowGoal).length;
+const lows=m=>(m.files||[]).filter(isLow).length,bigs=m=>(m.files||[]).filter(f=>isBig(f,'episode')).length;
+const phone=matchMedia('(max-width:700px),(max-height:480px) and (pointer:coarse)');phone.onchange=()=>{if(data[page])list()};
+// Columns on phones, also when the browser asks for the desktop site; the button overrides it.
+const small=()=>phone.matches||matchMedia('(any-pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=600;
+const cols=()=>S.view?S.view==='cols':small();
+// Phone columns. col.sort is e.g. 'size-' (largest first); it wins over the sort box until that is used again.
+let col={};const clearCols=()=>col={sort:'',name:'',q:null,min:0,max:0};clearCols();
+const ICON={up:'<svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg>',find:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',eps:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'};
+const mvp=()=>page==='movies',sz=m=>mvp()?m.file?.size||0:m.size;
+const heights=m=>[...new Set((mvp()?(m.file?[m.file]:[]):m.files||[]).map(f=>f.res))].sort((a,b)=>a-b),pname=n=>n?n+'p':'Unknown';
+const quals=m=>mvp()?[m.file?m.file.quality:'No file']:heights(m).length?heights(m).map(pname):[m.have?'Loading…':'No files'];
+const best=m=>heights(m).at(-1)??-1,worst=m=>heights(m)[0]??1e9;
+function list(){const mv=mvp(),rate=m=>m.minutes?sz(m)/m.minutes:0,ph=cols();document.body.classList.toggle('cols',ph);if($('#view'))$('#view').textContent=ph?'Show posters':'Show columns';
+  let a=data[page].filter(m=>m.title.toLowerCase().includes(find)&&(filter==='all'||(filter==='good'?m.good:filter==='up'?mv?m.file?.belowGoal:ups(m):filter==='low'?mv?isLow(m.file):lows(m):filter==='big'?mv?isBig(m.file,'movie'):bigs(m):mv?!m.file:m.have<m.total)));
+  if(ph)a=a.filter(m=>m.title.toLowerCase().includes(col.name.toLowerCase())&&(!col.q||quals(m).some(q=>col.q.has(q)))&&sz(m)>=col.min*1e9&&(!col.max||sz(m)<=col.max*1e9));
+  const by=ph&&col.sort,d=by&&by.endsWith('-')?-1:1,az=(x,y)=>x.sort.localeCompare(y.sort);
+  a.sort(by?(x,y)=>(by.startsWith('size')?d*(sz(x)-sz(y)):by.startsWith('q')?d*(d>0?worst(x)-worst(y):best(x)-best(y)):d*az(x,y))||az(x,y)
+    :(x,y)=>(sort==='big'?sz(y)-sz(x):sort==='rate'?rate(y)-rate(x):sort==='low'?(x.file?.res??1e9)-(y.file?.res??1e9):0)||az(x,y));
+  const on=ph&&(col.name||col.q||col.min||col.max);
+  shown=a.map(m=>m.id);if($('#choose'))$('#choose').textContent=picking?'Done selecting':'Select';
+  main.innerHTML=`<p class="sum">${plural(a.length,mv?'movie':'show')}, ${size(a.reduce((n,m)=>n+sz(m),0))}${on?' <button data-clear>Clear column filters</button>':''}</p>`+(ph?table(a,mv):'')+(a.length?ph?'':`<div class="grid">${a.map(m=>tile(m,mv)).join('')}</div>`:'<p class="empty">Nothing matches.</p>')+(picking?pickbar(mv):'')}
+let shown=[];
+const pickbar=mv=>{const all=shown.length&&shown.every(i=>picked.has(i));return `<div class="pickbar"><strong>${picked.size} selected</strong><button data-all>${all?'Unselect all':'Select all'}</button><button class="main" data-good="1" ${picked.size?'':'disabled'}>Good enough</button><button data-good="0" ${picked.size?'':'disabled'}>Undo good enough</button>${mv?`<button class="find" data-shrink ${picked.size?'':'disabled'}>Find smaller copies</button>`:''}</div>`};
+const tick=m=>picking?`<span class="sel-mark" aria-hidden="true">${picked.has(m.id)?'✓':''}</span>`:'';
+async function setGood(app,body,good){await job('good',{app,...body,good});toast(good?'Marked good enough. It won’t be upgraded automatically.':'Undone. Upgrades are allowed again.')}
+const tile=(m,mv)=>`<button class="tile ${picked.has(m.id)?'sel':''}" data-id="${m.id}" ${picking?`aria-pressed="${picked.has(m.id)}"`:''}>${tick(m)}${art(mv?'radarr':'sonarr',m)}<div class="t"><strong>${esc(m.title)}</strong><span class="dim">${m.year||''}</span><br>${mv?tags(m.file,'movie',m.good)+warns(m.file,m.minutes,true)+(m.file?.belowGoal?'<span class="tag gold">Can improve</span>':''):`<span class="tag">${m.have} of ${m.total}</span><span class="tag">${size(m.size)}</span>${ups(m)?`<span class="tag gold">${ups(m)} can improve</span>`:''}${m.good?`<span class="tag ok">${m.good} good enough</span>`:''}${bigs(m)?`<span class="tag big">${bigs(m)} too large</span>`:''}`}</div></button>`;
+const wide=()=>innerWidth>700;
+function table(a,mv){const head=(k,t,w,act)=>{const s=col.sort.startsWith(k)?col.sort.slice(-1):'';return `<th scope="col" style="width:${w}" class="${s||act?'on':''}" aria-sort="${s?s==='-'?'descending':'ascending':'none'}"><button data-col="${k}" aria-label="${t}: sort and filter">${t} ${s?s==='-'?'▼':'▲':'▾'}${act?' •':''}</button></th>`};
+  return `<table id="lib"><thead><tr>${head('name','Name',wide()?'22%':'auto',col.name)}<th style="width:${wide()?'76px':'48px'}"></th>${head('q','Quality',wide()?'20%':'78px',col.q)}${head('size','Size',wide()?'14%':'62px',col.min||col.max)}<th style="width:${wide()?'38%':'50px'}"></th></tr></thead><tbody>${a.map(m=>row(m,mv)).join('')}</tbody></table>`}
+function row(m,mv){const n=mv?0:ups(m),h=heights(m),up=mv?(!m.file?'Find it for me':m.file.belowGoal?'Get better quality':''):n?`Improve ${plural(n,'episode')}`:'',low=mv?isLow(m.file):lows(m);
+  const q=mv?m.file?esc(m.file.quality).replace('-','-<wbr>'):'No file':h.length>1?pname(h[0])+' to '+pname(h.at(-1)):esc(quals(m)[0]);
+  return `<tr data-row="${m.id}" class="${picked.has(m.id)?'sel':''}"><td><button class="nm" data-id="${m.id}">${picking?(picked.has(m.id)?'☑ ':'☐ '):''}${esc(m.title)}<span>${mv?m.year||'':`${m.have} of ${m.total} episodes`}</span></button></td><td><img class="pic" loading="lazy" alt="" src="poster/${mv?'radarr':'sonarr'}/${m.id}" onerror="this.style.visibility='hidden'"></td><td class="${mv&&!m.file||!mv&&!h.length?'dim':low||mv&&m.file&&lesser(m.file)&&!m.good?'lowt':'okt'}">${q}${up&&(!mv||m.file)?`<div class="goldt">${mv?'Can improve':n+' can improve'}</div>`:''}${mv&&m.good?'<div>Good enough</div>':''}${mv&&m.file?flags(m.file.name,m.file.edition)+warns(m.file,m.minutes,true):''}</td><td class="${mv?isBig(m.file,'movie')?'bigt':'':bigs(m)?'bigt':''}">${sz(m)?size(sz(m)):'-'}</td><td class="do"><div class="acts2"><button class="${up?'main':'none'}" data-up aria-label="${esc(up+': '+m.title)}" title="${esc(up)}">${ICON.up}<span>${esc(up)}</span></button><button class="find" data-find aria-label="${mv?'Interactive search':'Episodes'}: ${esc(m.title)}" title="${mv?'Interactive search':'Episodes'}">${mv?ICON.find:ICON.eps}<span>${mv?'Interactive search':'Episodes'}</span></button></div></td></tr>`}
+const movieTarget=m=>({app:'radarr',name:m.title,q:{movieId:m.id},file:m.file,profile:m.profile,item:m});
+async function quickUp(b,m,mv){
+  if(!mv&&!b.dataset.sure){b.dataset.sure=1;toast(`Tap again to search for better copies of ${plural(ups(m),'episode')} of ${m.title}.`);setTimeout(()=>delete b.dataset.sure,7000);return}
+  b.disabled=true;toast('Searching for '+m.title+'…');try{toast(m.title+': '+await autoSearch(mv?'radarr':'sonarr',mv?{movieId:m.id}:{wholeShow:m.id}))}catch(e){toast(e.message)}b.disabled=false}
+function colMenu(k){const mv=mvp(),names={name:'Name',q:'Quality',size:'Size'},S2={name:['A to Z','Z to A'],q:['Lowest first','Highest first'],size:['Smallest first','Largest first']}[k];title(names[k]);
+  const all=k==='q'?[...new Map(data[page].flatMap(m=>quals(m).map((q,i)=>[q,mv?best(m):heights(m)[i]??-1]))).entries()].sort((x,y)=>x[1]-y[1]).map(x=>x[0]):[];
+  body.innerHTML=`<form class="pick"><h3>Sort</h3><div class="acts" style="margin:0">${S2.map((t,i)=>{const v=k+(i?'-':'+');return `<button type="button" data-s="${v}" class="${col.sort===v?'main':''}">${t}</button>`}).join('')}</div><h3>Filter</h3>${k==='name'?`<label for="cf">Name contains</label><input id="cf" style="width:100%" value="${esc(col.name)}">`:k==='size'?`<label for="c1">At least (GB)</label><input id="c1" type="number" min="0" step="any" inputmode="decimal" style="width:100%" value="${col.min||''}"><label for="c2">At most (GB)</label><input id="c2" type="number" min="0" step="any" inputmode="decimal" style="width:100%" value="${col.max||''}">`:all.map(q=>`<label><input type="checkbox" value="${esc(q)}" ${!col.q||col.q.has(q)?'checked':''}>${esc(q)}</label>`).join('')}<div class="acts"><button class="main">Apply filter</button><button type="button" data-reset>Clear this column</button></div></form>`;
+  const done=()=>{dlg.close();list()};
+  body.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s){col.sort=b.dataset.s;done()}
+    if('reset' in b.dataset){if(col.sort.startsWith(k))col.sort='';if(k==='name')col.name='';if(k==='q')col.q=null;if(k==='size')col.min=col.max=0;done()}};
+  body.querySelector('form').onsubmit=e=>{e.preventDefault();if(k==='name')col.name=$('#cf').value.trim();if(k==='size'){col.min=+$('#c1').value||0;col.max=+$('#c2').value||0}
+    if(k==='q'){const c=[...body.querySelectorAll('input:checked')].map(i=>i.value);col.q=c.length===all.length||!c.length?null:new Set(c)}done()}}
+main.onclick=e=>{if(page!=='movies'&&page!=='shows')return;const b=e.target.closest('button');if(!b)return;
+  if('all' in b.dataset){const all=shown.every(i=>picked.has(i));shown.forEach(i=>all?picked.delete(i):picked.add(i));return list()}
+  if(b.dataset.good){const good=b.dataset.good==='1',ids=[...picked],mv=mvp(),p=page;
+    if(good&&!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again: ${plural(ids.length,mv?'movie':'show')}`;return}
+    b.disabled=true;b.textContent='Saving…';return setGood(mv?'radarr':'sonarr',mv?{movieIds:ids}:{seriesIds:ids},good).then(()=>{if(page===p)go(p)},x=>{toast(x.message);list()})}
+  if('shrink' in b.dataset){const l=data[page].filter(m=>picked.has(m.id)&&m.file);stack=[];return open_(()=>shrink(l))}
+  if(picking){const t=b.closest('[data-id]')||b.closest('[data-row]');if(t){const id=+(t.dataset.id||t.dataset.row);picked.has(id)?picked.delete(id):picked.add(id);return list()}if(!b.dataset.col&&!('clear' in b.dataset))return}
+  if(b.dataset.col){stack=[];return open_(()=>colMenu(b.dataset.col))}if('clear' in b.dataset){const s=col.sort;clearCols();col.sort=s;return list()}
+  const tr=b.closest('[data-row]'),it=tr&&data[page].find(x=>x.id==tr.dataset.row);
+  if('up' in b.dataset)return quickUp(b,it,mvp());if('find' in b.dataset){stack=[];return open_(mvp()?()=>pick(movieTarget(it)):()=>show(it))}
+  const t=b.closest('[data-id]');if(t){const m=data[page].find(x=>x.id==t.dataset.id);stack=[];open_(page==='movies'?()=>movie(m):()=>show(m))}};
+
+// Pop-up window: each screen is a function, so Back can redraw the one before.
+let token=0;
+function open_(fn){stack.push(fn);token++;$('#back').hidden=stack.length<2;if(!dlg.open)dlg.showModal();body.onclick=null;fn();dlg.scrollTop=0}
+$('#back').onclick=()=>{stack.pop();open_(stack.pop())};
+$('#close').onclick=()=>dlg.close();dlg.onclose=()=>{token++;stack=[]};
+const title=t=>$('#dt').textContent=t;
+// auto: the label of the automatic button, or '' when there is no room to improve.
+const actions=(auto,id='')=>`<div class="acts">${auto?`<button class="main" data-do="better" ${id}>${auto}</button>`:''}<button class="find" data-do="pick" ${id}>Interactive search</button></div><div class="dim" data-st role="status"></div>`;
+const autoFor=f=>!f?'Find it for me':f.belowGoal?'Get better quality':'';
+const goalOf=(app,id)=>{const p=profs[app]?.find(p=>p.id===id);return p?`<p class="dim">Your setting: ${esc(p.name)}${p.upgrades&&p.goal?', replaces anything below '+esc(p.goal):''}. ${p.upgrades?'':'Upgrades are off in this setting, so only interactive search can replace a file.'}</p>`:''};
+const loadProfiles=async app=>{try{profs[app]??=await api('profiles?app='+app)}catch{}};
+
+async function movie(m){title(m.title+(m.year?` (${m.year})`:''));if(!profs.radarr){const tk=token;body.innerHTML='<p class="empty">Loading…</p>';await loadProfiles('radarr');if(tk!==token)return}
+  body.innerHTML=`<div class="row">${tags(m.file,'movie',m.good)}${warns(m.file,m.minutes,true)}${m.file?`<p>${specs(m.file)}</p><p class="dim">${esc(m.file.name)}</p>`:''}${goalOf('radarr',m.profile)}${m.file&&!m.file.belowGoal?'<p class="dim">This already meets your setting.</p>':''}${actions(m.good?'':autoFor(m.file))}${m.file||m.good?`<div class="acts"><button data-mark>${m.good?'Undo good enough':'Good enough'}</button></div>`:''}</div><p class="dim">${esc(m.overview)}</p>`;
+  const target=movieTarget(m);
+  body.onclick=async e=>{const g=e.target.closest('[data-mark]');if(!g)return act(e.target.closest('[data-do]'),target);
+    g.disabled=true;try{await setGood('radarr',{movieIds:[m.id]},!m.good);dlg.close();go(page)}catch(x){toast(x.message);g.disabled=false}}}
+function act(b,t){if(!b)return;b.dataset.do==='better'?better(b,t):open_(()=>pick(t))}
+
+const total=l=>[...new Map(l.filter(e=>e.file).map(e=>[e.file.id,e.file.size])).values()].reduce((a,b)=>a+b,0);
+const seasonName=k=>k?'Season '+k:'Specials';
+// What a whole season looks like: how much is there, its size and its qualities.
+function seasonInfo(l){const h=l.filter(e=>e.file),lo=h.filter(e=>e.file.belowGoal).length,bg=h.filter(e=>isBig(e.file,'episode')).length;
+  const qs=[...new Map([...h].sort((a,b)=>a.file.res-b.file.res).map(e=>[e.file.quality,e.file.res])).entries()];
+  return `<span class="dim">${h.length} of ${l.length} episodes</span><br>${qs.map(([q,res])=>`<span class="tag ${res<=S.low||h.some(e=>e.file.quality===q&&e.file.belowGoal)?'low':'ok'}">${esc(q)}</span>`).join('')||'<span class="tag">No files</span>'}${h.length?`<span class="tag">${size(total(l))}</span>`:''}${lo?`<span class="tag gold">${lo} can improve</span>`:''}${l.some(e=>e.good)?`<span class="tag ok">${l.filter(e=>e.good).length} good enough</span>`:''}${bg?`<span class="tag big">${bg} too large</span>`:''}`}
+const seasonActions=(k,l)=>k?actions(l.some(e=>e.file?.belowGoal)?'Get better quality':l.some(e=>!e.file)?'Find missing episodes':'',`data-s="${k}"`):'';
+const seasonTarget=(s,k,l)=>({app:'sonarr',name:`${s.title} season ${k}`,q:{seriesId:s.id,seasonNumber:k},season:true,count:l.length,oldSize:total(l),profile:s.profile,item:s});
+
+// Loads a show's episodes into the pop-up, then lets draw() lay them out.
+async function withEpisodes(s,draw){body.innerHTML='<p class="empty">Loading…</p>';const tk=token;let eps;
+  try{[eps]=await Promise.all([api('episodes?id='+s.id),loadProfiles('sonarr')])}catch(e){if(tk===token)body.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  if(tk===token)draw(eps,Map.groupBy(eps,e=>e.season))}
+
+// First screen for a show: one card per season.
+function show(s){title(s.title);withEpisodes(s,(eps,by)=>{
+  const keys=[...by.keys()].sort((a,b)=>(a||1e9)-(b||1e9));
+  if(S.show==='episodes'){body.innerHTML=goalOf('sonarr',s.profile)+(keys.map(k=>`<h3>${seasonName(k)}</h3>${episodeRows(k,by.get(k))}`).join('')||'<p class="empty">No episodes yet.</p>');
+    body.onclick=ev=>episodeAct(ev,s,eps,by);return}
+  body.innerHTML=goalOf('sonarr',s.profile)+(keys.map(k=>{const l=by.get(k);
+    return `<div class="row" data-season="${k}"><strong>${seasonName(k)}</strong> ${seasonInfo(l)}<div class="acts"><button data-eps>See episodes</button></div>${seasonActions(k,l)}</div>`}).join('')||'<p class="empty">No episodes yet.</p>');
+  body.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=+b.closest('[data-season]').dataset.season;
+    if('eps' in b.dataset)open_(()=>season(s,k));else if(b.dataset.do)act(b,seasonTarget(s,k,by.get(k)))}})}
+
+const episodeRows=(k,l)=>(k?`<div class="row" data-season="${k}"><strong>Whole season</strong> ${seasonInfo(l)}${seasonActions(k,l)}</div>`:'')+l.map(e=>`<div class="row"><strong>${e.number}. ${esc(e.title)}</strong> <span class="dim">${esc(e.aired)}</span><br>${tags(e.file,'episode',e.good)}${warns(e.file,e.minutes,l.some(x=>x.file?.read))}${e.file?.belowGoal?'<span class="tag gold">Can improve</span>':''}${e.file?`<div class="dim">${specs(e.file)}</div>`:''}${actions(e.good?'':autoFor(e.file),`data-e="${e.id}"`)}${e.file||e.good?`<div class="acts"><button data-mark="${e.id}">${e.good?'Undo good enough':'Good enough'}</button></div>`:''}</div>`).join('');
+// Buttons on episode screens: an episode button names its episode, a season one sits in a season card.
+function episodeAct(ev,s,eps,by){const g=ev.target.closest('[data-mark]');
+  if(g){const e=eps.find(x=>x.id==g.dataset.mark);g.disabled=true;setGood('sonarr',{episodeIds:[e.id]},!e.good).then(()=>{e.good=!e.good;if(e.file&&e.good)e.file.belowGoal=false;g.textContent=e.good?'Undo good enough':'Good enough';g.disabled=false},x=>{toast(x.message);g.disabled=false});return}
+  const b=ev.target.closest('[data-do]');if(!b)return;const e=eps.find(x=>x.id==b.dataset.e),k=+b.dataset.s;
+  act(b,e?{app:'sonarr',name:`${s.title} S${e.season}E${e.number}`,q:{episodeId:e.id},file:e.file,profile:s.profile,item:s}:seasonTarget(s,k,by.get(k)))}
+function season(s,k){title(`${s.title}: ${seasonName(k)}`);withEpisodes(s,(eps,by)=>{const l=by.get(k)||[];
+  body.innerHTML=l.length?episodeRows(k,l):'<p class="empty">No episodes yet.</p>';body.onclick=ev=>episodeAct(ev,s,eps,by)})}
+
+async function autoSearch(app,q){const r=await api('upgrade',{app,...q}),c=await wait(app,r.command),n=c.message.match(/(\d+) reports? downloaded/i);
+  return c.status!=='completed'?(c.message||'The search did not finish.'):n&&+n[1]?`Found ${n[1]} and started. See Downloads.`:n?`${app==='radarr'?'Radarr':'Sonarr'} found nothing it rates as better. You can try Interactive search.`:'Search finished. Check Downloads.'}
+async function better(b,t){const st=b.closest('.row').querySelector('[data-st]');b.disabled=true;st.textContent='Searching…';
+  try{st.textContent=await autoSearch(t.app,t.q)}catch(e){st.textContent=e.message}b.disabled=false}
+async function wait(app,id){for(let i=0;i<150;i++){const c=await api(`command?app=${app}&id=${id}`);if(!['queued','started'].includes(c.status))return c;await new Promise(r=>setTimeout(r,2000))}return{status:'slow',message:'Still searching. Check Downloads later.'}}
+
+const SOURCES=[['bluray','BluRay'],['web','WEB'],['hdtv','HDTV']],RES=[[0,'Any'],[720,'720p'],[1080,'1080p'],[2160,'4K 2160p']];
+const sourceOf=q=>/web/i.test(q)?'web':/blu|remux|br-?disk/i.test(q)?'bluray':/tv|raw-hd/i.test(q)?'hdtv':'';
+const inLang=r=>!S.langs.length||r.languages.some(l=>S.langs.includes(l));
+async function pick(t){title('Interactive search: '+t.name);const tk=token,cur=t.file?.size||t.oldSize||0,limit=t.app==='radarr'?S.maxMovie:S.maxEp;
+  const per=r=>t.season&&r.season&&t.count?r.size/t.count:r.size;
+  body.innerHTML='<p class="empty">Asking all your indexers…<br>This can take a minute or two.</p>';let a;
+  try{a=await job('releases?'+new URLSearchParams({app:t.app,...t.q}))}catch(e){if(tk===token)body.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  if(tk!==token)return;
+  body.innerHTML=`<p>You have now: <strong>${cur?(t.file?esc(t.file.quality)+', ':'')+size(cur):'no file'}</strong></p><div class="acts chips" role="group" aria-label="Quality" style="margin-bottom:8px">${RES.map(([v,n])=>`<button data-res="${v}" aria-pressed="${v===+S.res}">${n} (${v?a.filter(r=>r.res===v).length:a.length})</button>`).join('')}</div><div class="acts chips" role="group" aria-label="Source" style="margin:0 0 8px">${SOURCES.map(([v,n])=>`<button data-src="${v}" aria-pressed="${S.src.includes(v)}">${n} (${a.filter(r=>sourceOf(r.quality)===v).length})</button>`).join('')}</div><p class="dim" style="margin:0 0 10px">No source picked means all sources.${S.langs.length?' Language: '+esc(S.langs.join(', '))+' (change in Settings).':''}</p><div class="acts" style="margin-bottom:8px"><input type="search" id="rn" placeholder="Narrow by name" aria-label="Narrow results by name" style="flex:1 1 160px"><button class="find" id="smallest">Smallest good one</button></div><div class="acts" style="margin-bottom:12px"><select id="rs" aria-label="Sort files"><option value="best">Best match first</option><option value="small">Smallest first</option><option value="large">Largest first</option></select><select id="rf" aria-label="Filter files"><option value="">Any size</option>${cur?'<option value="s">Only smaller than mine</option>':''}${limit?`<option value="m">Up to ${limit} GB${t.season?' per episode':''}</option>`:''}</select></div><div id="rl"></div><div class="acts" id="more"></div>`;
+  if(limit)$('#rf').value='m';
+  let res=+S.res;const src=new Set(S.src),all={lang:false,odd:false,failed:false};
+  const allowed=r=>!r.hidden&&(all.odd||!r.unrelated)&&(all.lang||inLang(r))&&(all.failed||!(S.hideFailed&&r.failed))&&(!res||r.res===res)&&(!src.size||src.has(sourceOf(r.quality)));
+  const draw=()=>{const s=$('#rs').value,f=$('#rf').value,words=$('#rn').value.toLowerCase().split(/\s+/).filter(Boolean);
+    let l=a.map((r,i)=>({...r,i})).filter(allowed).filter(r=>words.every(w=>r.title.toLowerCase().includes(w))).filter(r=>!f||(f==='s'?r.season===!!t.season&&r.size<cur:per(r)<=limit*1e9));
+    if(s!=='best')l.sort((x,y)=>s==='small'?x.size-y.size:y.size-x.size);
+    $('#rl').innerHTML=l.map(r=>`<div class="row"><strong>${esc(r.title)}</strong><br><span class="tag ${r.res<=S.low?'low':'ok'}">${esc(r.quality)}</span><span class="tag">${size(r.size)}</span>${cur&&r.season===!!t.season?`<span class="tag">${r.size<cur?size(cur-r.size)+' smaller':size(r.size-cur)+' larger'}</span>`:''}${r.season?`<span class="tag big">Whole season${t.count?', about '+size(r.size/t.count)+' an episode':''}</span>`:t.season?'<span class="tag">One episode</span>':''}${flags(r.title)}${r.failed?'<span class="tag cut">Failed before</span>':''}
+      <div class="dim">${esc(r.indexer)} · ${r.protocol==='torrent'?plural(r.seeders??0,'seeder'):'Usenet'} · ${plural(r.days,'day')} old · ${esc(r.languages.join(', '))}</div>${r.failed?`<div class="why">It failed before: ${esc(r.failed)}</div>`:''}${r.why.length?`<div class="why">${t.app==='radarr'?'Radarr':'Sonarr'} wouldn’t pick this by itself: ${esc(r.why.join('; '))}</div>`:''}<div class="acts"><button data-g="${r.i}" ${r.allowed?'':'disabled'}>${r.allowed?'Download this':'Cannot download'}</button><button data-hide="${r.i}">Never show this one</button></div></div>`).join('')||`<p class="empty">${a.length?'Nothing matches. Try Any, turn off a source, or use the buttons below.':'No files found.'}</p>`;
+    const n=k=>a.filter(r=>!r.hidden&&k(r)).length,extra=[['lang',n(r=>!inLang(r)),'other languages'],['odd',n(r=>r.unrelated),'unrelated titles'],['failed',S.hideFailed?n(r=>r.failed):0,'failed results']];
+    $('#more').innerHTML=extra.filter(x=>x[1]).map(([k,c,w])=>`<button data-show="${k}" aria-pressed="${all[k]}">${all[k]?'Hide':'Show'} ${c} ${w}</button>`).join('')+(a.some(r=>r.hidden)?`<span class="dim">${plural(a.filter(r=>r.hidden).length,'result')} you hid. Unhide in Settings.</span>`:'')};
+  draw();$('#rs').onchange=$('#rf').onchange=$('#rn').oninput=draw;
+  const download=async(b,r,label)=>{if(!b.dataset.sure){b.dataset.sure=1;b.dataset.was=b.textContent;b.classList.add('main');b.textContent=label||(cur?'Tap again to download and replace':'Tap again to download');return}
+    b.disabled=true;b.textContent='Sending…';
+    try{await job('grab',{app:t.app,guid:r.guid,indexerId:r.indexerId,...t.q,pack:r.season,title:r.title});b.textContent='Sent';toast('Sent. Your old file stays until the new one is ready. Follow it in Downloads.')}
+    catch(x){b.disabled=false;delete b.dataset.sure;b.classList.remove('main');b.textContent=b.dataset.was;toast(x.message)}};
+  let small=null;
+  body.onclick=async e=>{const sc=e.target.closest('[data-src]');if(sc){const v=sc.dataset.src;src.has(v)?src.delete(v):src.add(v);sc.setAttribute('aria-pressed',src.has(v));return draw()}
+    const q=e.target.closest('[data-res]');if(q){res=+q.dataset.res;body.querySelectorAll('[data-res]').forEach(x=>x.setAttribute('aria-pressed',x===q));return draw()}
+    const sh=e.target.closest('[data-show]');if(sh){all[sh.dataset.show]=!all[sh.dataset.show];return draw()}
+    const hd=e.target.closest('[data-hide]');if(hd){const r=a[hd.dataset.hide];try{await api('dismiss',{release:r.title,hide:true});r.hidden=true;draw();toast('Hidden. You can unhide all in Settings.')}catch(x){toast(x.message)}return}
+    const sm=e.target.closest('#smallest');if(sm){if(!sm.dataset.sure){const floor=res||t.file?.res||0;
+        small=a.filter(r=>allowed(r)&&r.allowed&&!r.failed&&!r.unrelated&&r.res>=floor&&r.season===!!t.season&&!/theatrical/i.test(tail(r.title))&&(!cur||r.size<cur)).sort((x,y)=>x.size-y.size)[0];
+        if(!small)return toast(cur?'Nothing smaller at this quality that matches your choices.':'Nothing matches your choices.')}
+      return download(sm,small,`Tap again: ${small.quality}, ${size(small.size)}`)}
+    const b=e.target.closest('[data-g]');if(b)download(b,a[b.dataset.g])}}
+
+// Several big movies at once: find a smaller copy of the same quality for each, then approve.
+async function shrink(list){title('Find smaller copies');const tk=token,some=list.slice(0,10),found=[];
+  body.innerHTML=`<p class="dim">Looking one movie at a time${list.length>10?', the first 10 of your selection':''}. Keep this open.</p><div id="sl"></div>`;
+  for(const m of some){const row=document.createElement('div');row.className='row';row.innerHTML=`<strong>${esc(m.title)}</strong> <span class="dim">searching…</span>`;$('#sl').append(row);
+    try{const a=await job('releases?'+new URLSearchParams({app:'radarr',movieId:m.id}));if(tk!==token)return;
+      const best=a.filter(r=>r.allowed&&!r.hidden&&!r.failed&&!r.unrelated&&inLang(r)&&r.res>=m.file.res&&r.size<m.file.size*0.85&&!/theatrical/i.test(tail(r.title))).sort((x,y)=>x.size-y.size)[0];
+      if(!best){row.innerHTML=`<strong>${esc(m.title)}</strong> <span class="dim">nothing smaller at this quality</span>`;continue}
+      found.push({m,best});row.innerHTML=`<label style="display:flex;gap:10px"><input type="checkbox" checked value="${found.length-1}"><span><strong>${esc(m.title)}</strong><br><span class="dim">${size(m.file.size)} now, ${size(best.size)} new (${esc(best.quality)})<br>${esc(best.title)}</span></span></label>`}
+    catch(e){if(tk!==token)return;row.innerHTML=`<strong>${esc(m.title)}</strong> <span class="why">${esc(e.message)}</span>`}}
+  const go_=document.createElement('button');go_.className='main';go_.textContent='Download the ticked ones';body.append(go_);
+  if(!found.length)go_.hidden=true;
+  body.onclick=async e=>{if(e.target!==go_)return;const c=[...body.querySelectorAll('input:checked')];go_.disabled=true;go_.textContent='Sending…';let ok=0;
+    for(const i of c){const{m,best}=found[i.value];try{await job('grab',{app:'radarr',movieId:m.id,guid:best.guid,indexerId:best.indexerId,title:best.title});ok++;i.disabled=true}catch(x){toast(m.title+': '+x.message)}}
+    go_.textContent=`Sent ${ok}`;toast('Sent. A smaller file of the same quality waits in Downloads for your OK.')}}
+
+const busy=new Set(),sure=new Set();
+let tab='now';
+const TAGS={searching:['Searching','big'],downloading:['Downloading','big'],waiting:['Waiting for you','gold'],stalled:['Stalled','low'],done:['Done','ok'],failed:['Failed','cut'],none:['Nothing found','low'],gone:['Stopped','low'],unknown:['Can’t check now','']};
+const when=t=>new Date(t*1000).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let failList=[],reqList=[];
+function tabs(){return `<div class="acts chips" style="margin:0 0 12px">${[['now','Active'],['asked','My requests'],['failed',`Failed (${failList.length})`]].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('')}</div>`}
+function wireTabs(){main.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;downloads()})}
+async function downloads(){const v=view;
+  try{const [f,rq]=await Promise.all([api('failures'),api('requests')]);failList=f.items;reqList=rq}catch(e){toast(e.message)}
+  if(v!==view)return;
+  if(tab==='asked'){main.innerHTML=tabs()+(reqList.length?`<div class="acts" style="margin:0 0 10px"><button data-clear-done>Clear finished</button></div>`+reqList.map(r=>`<div class="row"><strong>${esc(r.title)}</strong> <span class="tag ${TAGS[r.status][1]}">${TAGS[r.status][0]}</span><div class="dim">Asked ${when(r.at)}${r.release?'<br>'+esc(r.release):''}</div>${r.reason?`<div class="why">${esc(r.reason)}</div>`:''}<div class="acts"><button class="danger" data-rid="${r.id}">Remove from list</button></div></div>`).join(''):'<p class="empty">Nothing asked for yet.</p>');wireTabs();
+    main.querySelectorAll('[data-rid],[data-clear-done]').forEach(b=>b.onclick=async()=>{await api('clear',b.dataset.rid?{id:b.dataset.rid}:{all:true});downloads()});return}
+  if(tab==='failed'){main.innerHTML=tabs()+(failList.map((f,i)=>`<div class="row"><strong>${esc(f.title)}</strong>${f.episodes.length>1?` <span class="tag">${f.episodes.length} episodes</span>`:''} <span class="tag cut">Failed</span><div class="dim">${when(f.at)}<br>${esc(f.release)}</div><div class="why">${esc(f.reason)}</div><div class="acts"><button class="main" data-retry="${i}">Try the next one</button><button class="danger" data-drop="${i}">Discard</button><button data-bury="${i}">Hide this release</button></div></div>`).join('')||'<p class="empty">No failed downloads in the last 90 days.</p>');wireTabs();
+    main.querySelectorAll('[data-drop],[data-bury]').forEach(b=>b.onclick=async()=>{const f=failList[b.dataset.drop??b.dataset.bury];b.disabled=true;try{await api('dismiss',{id:f.id,release:f.release,hide:'bury' in b.dataset});downloads()}catch(e){toast(e.message)}});
+    main.querySelectorAll('[data-retry]').forEach(b=>b.onclick=async()=>{const f=failList[b.dataset.retry];b.disabled=true;b.textContent='Searching…';
+      try{const x=await job('retry',{app:f.app,item:f.item,episodes:f.episodes,season:f.season,release:f.release});toast('Started: '+x.title);await api('dismiss',{id:f.id});downloads()}catch(e){toast(e.message);b.disabled=false;b.textContent='Try the next one'}});return}
+  const res=await Promise.allSettled([api('queue?app=radarr'),api('queue?app=sonarr')]);if(v!==view||tab!=='now')return;
+  const q=res.flatMap(r=>r.status==='fulfilled'?r.value:[]),err=res.filter(r=>r.status==='rejected').map(r=>r.reason.message);
+  const say=d=>d.canReplace?'Downloaded, waiting for you':d.state==='importing'?'Moving into your library':d.state.startsWith('import')?(d.notes.length?'Needs attention':'Downloaded, moving soon'):d.status==='paused'?'Paused':d.status==='queued'?'In line':d.status==='downloading'?'Downloading':d.status;
+  main.innerHTML=tabs()+err.map(e=>`<p class="why">${esc(e)}</p>`).join('')+(q.map((d,i)=>`<div class="row"><strong>${esc(d.title)}</strong>${d.count>1?` <span class="tag">${d.count} episodes</span>`:''}<br><span class="tag">${esc(d.quality)}</span><span class="tag">${size(d.size)}</span> ${esc(say(d))}${d.eta&&d.left?`, ${esc(d.eta)} left`:''}<div class="dim">${esc(d.release)}</div>${d.left?`<progress aria-label="Download progress" max="${d.size||1}" value="${d.size-d.left}"></progress>`:''}${d.notes.length?`<div class="why">${esc(d.notes.join('; '))}</div>`:''}${d.canReplace?`<p>This isn’t rated higher than your current file, so it was held back. Your old file is still there.</p>`:''}<div class="acts">${d.canReplace?`<button class="main" data-r="${i}" ${busy.has(d.key)?'disabled':''}>${busy.has(d.key)?'Working…':'Replace my old file with this'}</button>`:''}<button class="danger" data-x="${i}" ${busy.has(d.key)?'disabled':''}>${sure.has(d.key)?'Tap again to delete this download':'Discard'}</button></div></div>`).join('')||(err.length?'':'<p class="empty">No downloads right now.</p>'));
+  wireTabs();main.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{const d=q[b.dataset.r];busy.add(d.key);b.disabled=true;b.textContent='Working…';
+    try{const r=await job('replace',{app:d.app,downloadId:d.downloadId}),c=await wait(d.app,r.command);toast(c.status==='completed'?'Finished. Check the new size in your library.':c.message||'It did not finish.')}catch(e){toast(e.message)}busy.delete(d.key);if(page==='downloads')downloads()});
+  main.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{const d=q[b.dataset.x];
+    if(!sure.has(d.key)){sure.add(d.key);b.textContent='Tap again to delete this download';setTimeout(()=>{sure.delete(d.key);if(b.isConnected)b.textContent='Discard'},12000);return}
+    sure.delete(d.key);busy.add(d.key);b.disabled=true;b.textContent='Deleting…';
+    try{await job('discard',{app:d.app,key:d.key});toast('Download deleted. Your library is unchanged.')}catch(e){toast(e.message)}busy.delete(d.key);if(page==='downloads')downloads()})}
+
+async function settings(){const v=view;main.innerHTML=`<div style="max-width:560px"><h2>Your defaults</h2><div class="row"><label for="d-start">Open the app on</label><br><select id="d-start"><option value="home">Overview</option><option value="movies">Movies</option><option value="shows">Shows</option><option value="downloads">Downloads</option></select></div><div class="row"><label for="d-view">Library layout</label><br><select id="d-view"><option value="">Automatic (columns on a phone)</option><option value="cols">Columns</option><option value="grid">Posters</option></select></div><div class="row"><label for="d-sort">Sort the library by</label><br><select id="d-sort"><option value="name">Name</option><option value="big">Largest first</option></select></div><div class="row"><label for="d-filter">Show in the library</label><br><select id="d-filter"><option value="all">Everything</option><option value="up">Only what can be upgraded</option><option value="low">Only low quality</option><option value="big">Only too large</option><option value="none">Only missing</option></select></div><div class="row"><label for="d-show">Opening a show lists</label><br><select id="d-show"><option value="seasons">Seasons first</option><option value="episodes">All episodes</option></select></div><div class="row pick"><label><input type="checkbox" id="d-saved">Show the space-saved total</label><div class="dim">Adds up the space freed when a file you swap through Bettarr comes back smaller.</div></div><h2>Interactive search starts with</h2><div class="row"><label for="d-res">Quality</label><br><select id="d-res"><option value="0">Any</option><option value="720">720p</option><option value="1080">1080p</option><option value="2160">4K 2160p</option></select></div><div class="row pick"><strong>Sources</strong>${[['bluray','BluRay'],['web','WEB'],['hdtv','HDTV']].map(([v,n])=>`<label><input type="checkbox" data-pref="${v}">${n}</label>`).join('')}<div class="dim">Tick none to see all of them. This does not change the Get better quality button.</div></div><div class="row"><label for="m1">Hide movies over (GB, 0 for no limit)</label><br><input id="m1" type="number" min="0" step="any"><br><label for="m2">Hide episodes over (GB)</label><br><input id="m2" type="number" min="0" step="any"></div><div class="row pick"><label><input type="checkbox" id="d-hf">Hide results that failed before</label><div class="dim">Off: they show with a “Failed before” tag, so you can retry.</div><div class="acts"><button id="unhide">Unhide all releases I hid</button></div></div><h2>Languages</h2><div class="row pick"><label><input type="checkbox" id="d-en">English</label><div class="dim">Includes multi-language files that have English.</div><div id="lg"></div><label for="lang-add">Add another language</label><div class="acts" style="margin:0"><input id="lang-add" list="lang-list" autocomplete="off" style="flex:1"><button id="lang-go">Add</button></div><datalist id="lang-list"></datalist><div class="dim">Nothing picked means every language.</div></div><h2>Version flags</h2><div class="row pick"><label><input type="checkbox" id="d-flags">Flag special versions</label><details><summary>Words to flag</summary>${WORDS.map(([v,n])=>`<label><input type="checkbox" data-word="${v}">${n}</label>`).join('')}</details></div><h2>What counts as a problem?</h2><div class="row"><label for="s1">Low quality means</label><br><select id="s1"><option value="480">480p or less</option><option value="720">720p or less</option><option value="1080">1080p or less</option></select></div><div class="row"><label for="s2">A movie is too large above (GB)</label><br><input id="s2" type="number" min="0.1" step="any"></div><div class="row"><label for="s3">An episode is too large above (GB)</label><br><input id="s3" type="number" min="0.1" step="any"></div><p class="dim">Saved on this device as you change them.</p><h2>Connections</h2><div id="con">Checking…</div></div>`;
+  $('#s1').value=S.low;$('#s2').value=S.movie;$('#s3').value=S.episode;
+  const save=()=>{S.low=+$('#s1').value;S.movie=+$('#s2').value||S.movie;S.episode=+$('#s3').value||S.episode;localStorage.shelf=JSON.stringify(S)};for(const i of['#s1','#s2','#s3'])$(i).onchange=save;
+  $('#d-res').value=S.res;$('#d-res').onchange=e=>{S.res=+e.target.value;localStorage.shelf=JSON.stringify(S)};
+  main.querySelectorAll('[data-pref]').forEach(c=>{c.checked=S.src.includes(c.dataset.pref);c.onchange=()=>{S.src=[...main.querySelectorAll('[data-pref]:checked')].map(x=>x.dataset.pref);localStorage.shelf=JSON.stringify(S)}});
+  for(const [id,k] of [['#m1','maxMovie'],['#m2','maxEp']]){$(id).value=S[k];$(id).onchange=e=>{S[k]=Math.max(0,+e.target.value||0);keep()}}
+  $('#d-hf').checked=S.hideFailed;$('#d-hf').onchange=e=>{S.hideFailed=e.target.checked;keep()};
+  $('#unhide').onclick=async()=>{try{await api('unhide',{});toast('Hidden releases are back.')}catch(e){toast(e.message)}};
+  let known=[];api('languages').then(l=>{known=l;const d=$('#lang-list');if(d)d.innerHTML=l.map(x=>`<option value="${esc(x)}">`).join('')}).catch(()=>{});
+  const langs=()=>{$('#d-en').checked=S.langs.includes('English');$('#lg').innerHTML=S.langs.filter(x=>x!=='English').map(x=>`<button data-rm="${esc(x)}" aria-label="Remove ${esc(x)}">${esc(x)} ✕</button>`).join(' ')};langs();
+  $('#d-en').onchange=e=>{S.langs=e.target.checked?['English',...S.langs]:S.langs.filter(x=>x!=='English');keep()};
+  $('#lg').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){S.langs=S.langs.filter(x=>x!==b.dataset.rm);keep();langs()}};
+  $('#lang-go').onclick=()=>{const t=$('#lang-add').value.trim().toLowerCase(),x=known.find(l=>l.toLowerCase()===t);if(!x)return toast('Radarr and Sonarr don’t know that language. Pick one from the list.');if(!S.langs.includes(x))S.langs.push(x);keep();$('#lang-add').value='';langs()};
+  $('#d-flags').checked=S.flags;$('#d-flags').onchange=e=>{S.flags=e.target.checked;keep()};
+  main.querySelectorAll('[data-word]').forEach(c=>{c.checked=!S.words||S.words.includes(c.dataset.word);c.onchange=()=>{S.words=[...main.querySelectorAll('[data-word]:checked')].map(x=>x.dataset.word);keep()}});
+  $('#d-saved').checked=S.saved;$('#d-saved').onchange=e=>{S.saved=e.target.checked;localStorage.shelf=JSON.stringify(S);showSaved()};
+  for(const k of['start','view','sort','filter','show']){const el=$('#d-'+k);el.value=S[k]||'';el.onchange=()=>{S[k]=el.value;localStorage.shelf=JSON.stringify(S)}}
+  let h;try{const s=await api('status');h=`<p class="dim">Bettarr version ${esc(s.version)}</p>`+Object.entries(s.apps).map(([k,x])=>`<div class="row"><strong>${k==='radarr'?'Radarr':'Sonarr'}</strong><br>${x.ok?'<span class="tag ok">Connected</span> version '+esc(x.version):'<span class="tag low">Problem</span> '+esc(x.error)}</div>`).join('')}catch(e){h=esc(e.message)}if(v===view)$('#con').innerHTML=h}
+// Overview: where the space goes.
+async function home(){const v=view;main.innerHTML='<p class="empty">Adding up your library…</p>';
+  let mv,sh,files,f;try{[mv,sh,files,f]=await Promise.all([api('movies'),api('shows'),api('showfiles'),api('failures')])}catch(e){if(v===view)main.innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  if(v!==view)return;
+  const have=mv.filter(m=>m.file),eps=Object.values(files).flat().map(([res,size,belowGoal,quality])=>({res,size,belowGoal,quality}));
+  const sum=l=>l.reduce((n,x)=>n+x,0),ms=sum(have.map(m=>m.file.size)),es=sum(sh.map(s=>s.size));
+  const bars=(title,rows)=>{const top=Math.max(1,...rows.map(r=>r[1]));return `<section class="panel"><h2>${title}</h2>${rows.map(([n,c,tip])=>`<div class="hbar ${c?'':'zero'}" title="${esc(tip)}"><span>${esc(n)}</span><span><i style="width:${c/top*100}%"></i></span><span>${c}</span></div>`).join('')}</section>`};
+  const spread=(list,edges)=>edges.map((e,i)=>{const lo=i?edges[i-1]:0,l=list.filter(s=>s>=lo*1e9&&s<e*1e9);const n=e===Infinity?`Over ${lo} GB`:i?`${lo} to ${e} GB`:`Under ${e} GB`;return [n,l.length,`${n}: ${l.length} files, ${size(sum(l))}`]});
+  const quals=list=>{const m=Map.groupBy(list,x=>x.quality);return [...m].sort((a,b)=>b[1].length-a[1].length).slice(0,10).map(([q,l])=>[q,l.length,`${q}: ${l.length} files, ${size(sum(l.map(x=>x.size)))}`])};
+  const fat=[...have].filter(m=>m.minutes).sort((a,b)=>b.file.size/b.minutes-a.file.size/a.minutes).slice(0,12);
+  const stat=(n,v,go,flt)=>`<button class="stat" data-go="${go}" data-f="${flt||''}"><span class="dim">${n}</span><b>${v}</b></button>`;
+  main.innerHTML=`<div class="cards">${stat('Movies',size(ms),'movies')}${stat('Shows',size(es),'shows')}${stat('Movies that can improve',have.filter(m=>m.file.belowGoal).length,'movies','up')}${stat('Episodes that can improve',eps.filter(e=>e.belowGoal).length,'shows','up')}${stat('Movies with no file',mv.length-have.length,'movies','none')}${stat('Failed downloads',f.items.length,'downloads','failed')}</div>
+  <div class="panels">${bars('Movie file sizes',spread(have.map(m=>m.file.size),[2,5,10,20,40,Infinity]))}${bars('Episode file sizes',spread(eps.map(e=>e.size),[0.5,1,2,4,8,Infinity]))}${bars('Movie quality',quals(have.map(m=>m.file)))}${bars('Episode quality',quals(eps))}
+  <section class="panel"><h2>Biggest space savers</h2><p class="dim">Most space for their length, so a smaller copy frees the most.</p>${fat.map(m=>`<div class="big-row"><span><strong>${esc(m.title)}</strong><br><span class="dim">${esc(m.file.quality)} · ${size(m.file.size)} · ${(m.file.size/1e9/(m.minutes/60)).toFixed(1)} GB an hour</span></span><button class="find" data-big="${m.id}">Search</button></div>`).join('')||'<p class="dim">No movies with files yet.</p>'}</section></div>`;
+  main.querySelector('.cards').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='downloads'){tab='failed';return go('downloads')}const want=b.dataset.f;go(b.dataset.go);if(want){filter=want;const s=$('#filter');if(s)s.value=want}};
+  main.querySelector('.panels').onclick=e=>{const b=e.target.closest('[data-big]');if(!b)return;const m=mv.find(x=>x.id==b.dataset.big);stack=[];open_(()=>pick(movieTarget(m)))}}
+
+// Folder check: says what to move where. It never touches a file itself.
+let fapp='radarr';
+const KINDS={move:'In the wrong place',loose:'Loose files',unlinked:'In the right place, not linked',unsure:'Not sure which title',unknown:'Not matched to anything'};
+async function folderPage(){const v=view;const app=fapp;
+  main.innerHTML=`<div class="acts chips" style="margin:0 0 10px">${[['radarr','Movies'],['sonarr','Shows']].map(([k,n])=>`<button data-fa="${k}" aria-pressed="${app===k}">${n}</button>`).join('')}<button class="main" id="scan">Check again</button></div><div id="fc"><p class="empty">Looking through your folders. A big library takes a few minutes.</p></div>`;
+  main.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>{fapp=b.dataset.fa;go('folders')});$('#scan').onclick=()=>go('folders');
+  const key=app==='radarr'?'main':'mainTv';
+  let x;try{x=await job('folders?'+new URLSearchParams({app,main:S[key]||''}))}catch(e){if(v===view)$('#fc').innerHTML=`<p class="empty">${esc(e.message)}</p>`;return}
+  if(v!==view)return;const name=app==='radarr'?'Radarr':'Sonarr';
+  $('#fc').innerHTML=`<div class="row"><label for="mf">Suggest moving things into</label><br><select id="mf"><option value="">Wherever ${name} looks now</option>${x.roots.map(r=>`<option ${r===S[key]?'selected':''}>${esc(r)}</option>`).join('')}</select><p class="dim">Paths are as ${name} sees them inside its container. Bettarr never moves, renames or deletes a file.</p></div>`+
+    (Object.entries(KINDS).map(([k,label])=>{const l=x.items.map((it,i)=>({...it,i})).filter(it=>it.kind===k);return l.length?`<details ${l.length<30?'open':''}><summary>${label} (${l.length})</summary>${l.map(it=>`<div class="row"><strong>${esc(it.title)}</strong><div class="dim">${esc(it.note)}</div><div class="path">${it.to&&it.kind!=='unlinked'?'From: ':''}${esc(it.from)}</div>${it.to?`<div class="path">To: ${esc(it.to)}</div>`:''}<div class="acts">${it.kind==='unlinked'?`<button data-re="${it.i}">Check this one again</button><button class="main" data-ln="${it.i}">Import them</button>`:`<button data-cp="${esc(it.from)}">Copy “from”</button>${it.to?`<button data-cp="${esc(it.to)}">Copy “to”</button>`:''}`}</div></div>`).join('')}</details>`:''}).join('')||'<p class="empty">Your folders look tidy.</p>');
+  $('#mf').onchange=e=>{S[key]=e.target.value;keep();go('folders')};
+  $('#fc').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.cp!==undefined){try{await navigator.clipboard.writeText(b.dataset.cp);toast('Copied.')}catch{const t=document.createElement('textarea');t.value=b.dataset.cp;document.body.append(t);t.select();document.execCommand('copy');t.remove();toast('Copied.')}return}
+    const it=x.items[b.dataset.re??b.dataset.ln];if(!it)return;b.disabled=true;
+    try{if('re' in b.dataset){const c=await api('rescan',{app,id:it.id});await wait(app,c.command);toast('Checked. Tap Check again to refresh the list.')}
+      else{const r=await job('link',{app,id:it.id});toast(`Asked ${name} to import ${plural(r.count,'file')}. Nothing is moved.`)}}
+    catch(z){toast(z.message);b.disabled=false}}}
+
+$('#login').oncancel=e=>e.preventDefault();
+$('#login form').onsubmit=async e=>{e.preventDefault();const m=$('#login .why'),b=$('#login button');m.textContent='';b.disabled=true;
+  try{await api('login',{password:$('#pw').value});$('#pw').value='';$('#login').close();go(page)}catch(x){m.textContent=x.message}b.disabled=false};
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(b.dataset.page));
+go(['home','movies','shows','downloads','folders','settings'].includes(location.hash.slice(1))?location.hash.slice(1):S.start);
+</script></body></html>

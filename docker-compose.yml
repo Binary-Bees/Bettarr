@@ -1,0 +1,28 @@
+name: bettarr
+
+services:
+  bettarr:
+    build: .
+    image: bettarr
+    container_name: bettarr
+    user: "1000:1000"              # the user that owns ./config (run `id` to see yours)
+    restart: unless-stopped
+    init: true
+    ports:
+      - "8095:8095"
+    environment:
+      # Leave empty to set everything on the first-time setup page instead.
+      APP_PASSWORD: ""             # 10 characters or more
+      RADARR_URL: ""               # for example http://host.docker.internal:7878
+      SONARR_URL: ""               # for example http://host.docker.internal:8989
+      RADARR_API_KEY: ""
+      SONARR_API_KEY: ""
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config:/config
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }

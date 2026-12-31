@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bettarr setup</title>
+<style>body{margin:0;background:#14171c;color:#eceff4;font:16px/1.45 system-ui,sans-serif}form{max-width:420px;margin:auto;padding:20px}label{display:block;margin:12px 0 4px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;border-radius:9px;border:1px solid #323946;background:#1e232b;color:inherit}button{margin-top:18px;background:#f0b84a;color:#191307;font-weight:650}p{color:#a3adbd}#msg{color:#ff9f7a}</style></head><body>
+<form><h1>Set up Bettarr</h1><p>The setup code is printed in the container's log (in Portainer, open the container and tap Logs).</p>
+<label for="code">Setup code</label><input id="code" required autocomplete="off">
+<label for="password">Choose a password (10 characters or more)</label><input id="password" type="password" minlength="10" required autocomplete="new-password">
+<label for="radarr_url">Radarr address</label><input id="radarr_url" value="http://host.docker.internal:7878">
+<label for="radarr_key">Radarr API key (Settings, General)</label><input id="radarr_key" autocomplete="off">
+<label for="sonarr_url">Sonarr address</label><input id="sonarr_url" value="http://host.docker.internal:8989">
+<label for="sonarr_key">Sonarr API key (Settings, General)</label><input id="sonarr_key" autocomplete="off">
+<button>Save and open Bettarr</button><p id="msg" role="alert"></p></form>
+<script>document.querySelector('form').onsubmit=async e=>{e.preventDefault();const b=Object.fromEntries([...e.target.querySelectorAll('input')].map(i=>[i.id,i.value]));
+const r=await fetch('api/setup',{method:'POST',headers:{'X-Bettarr':'1','Content-Type':'application/json'},body:JSON.stringify(b)});
+if(r.ok)location.reload();else document.querySelector('#msg').textContent=(await r.json()).error}</script></body></html>
