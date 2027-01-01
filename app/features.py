@@ -26,8 +26,15 @@ def load():
             data = json.load(f)
     except (FileNotFoundError, ValueError):
         data = {}
+    if not isinstance(data, dict):
+        data = {}
     for k, v in (("hidden", {}), ("dismissed", []), ("requests", []), ("good", {"radarr": {}, "sonarr": {}})):
-        data.setdefault(k, v)
+        if not isinstance(data.get(k), type(v)):       # written by a different build
+            data[k] = v
+    for app in ("radarr", "sonarr"):
+        data["good"].setdefault(app, {})
+    data["requests"] = [r for r in data["requests"] if isinstance(r, dict) and
+                        {"id", "app", "item", "eps", "title", "at", "status", "command", "release", "reason"} <= set(r)]
     return data
 
 
@@ -412,7 +419,7 @@ def folders(app, main=""):
             if len(want) == 1:
                 t = want[0]
                 who = "Radarr" if app == "radarr" else "Sonarr"
-                add("move", here, target(t), t,
+                add("move", here, target(t), t, use=here, note=
                     f"{who} looks for it at the second address. Move the folder there, or change the title's "
                     f"folder in {who} to the first one." if target(t) == t["path"].rstrip("/") else
                     f"Move the folder to your chosen place, then change the title's folder in {who} to match.")
@@ -434,6 +441,44 @@ def folders(app, main=""):
             add("unlinked", t["path"], "", t, "Nothing to move." + (
                 "" if app == "radarr" else f" {extra} video file{'s' if extra > 1 else ''} not linked."))
     return {"items": out[:600], "roots": [r["path"].rstrip("/") for r in roots]}
+
+
+def disks():
+    """Free and total space behind each library folder."""
+    out = {}
+    for app in ("radarr", "sonarr"):
+        try:
+            spaces = core.call(app, "diskspace")
+            for root in core.call(app, "rootfolder"):
+                p = root["path"].rstrip("/")
+                under = [d for d in spaces if (p + "/").startswith(d["path"].rstrip("/") + "/")]
+                d = max(under, key=lambda d: len(d["path"]), default={})
+                out[p] = {"path": p, "free": root.get("freeSpace") or d.get("freeSpace") or 0,
+                          "total": d.get("totalSpace") or 0}
+        except core.Oops:
+            pass
+    return list(out.values())
+
+
+def use_folder(b):
+    """Tell Radarr or Sonarr the title now lives here. No file is moved."""
+    app, i = b["app"], int(b["id"])
+    folder = str(b.get("folder", "")).rstrip("/")
+    roots = [r["path"].rstrip("/") for r in core.call(app, "rootfolder")]
+    if folder.rsplit("/", 1)[0] not in roots or not videos(app, folder):
+        raise core.Oops("That folder isn't in a library folder, or has no video in it.", 400)
+    kind = "movie" if app == "radarr" else "series"
+    t = core.call(app, f"{kind}/{i}")
+    stats = t.get("statistics") or {}
+    if t.get("movieFile") or stats.get("episodeFileCount"):
+        raise core.Oops("This title already has files where it is. Change its folder in "
+                        f"{core.NAMES[app]} yourself.", 409)
+    if any(x["path"].rstrip("/") == folder for x in core.call(app, kind)):
+        raise core.Oops("Another title already uses that folder.", 409)
+    t["path"] = folder
+    core.call(app, f"{kind}/{i}", {"moveFiles": "false"}, body=t, method="PUT")
+    rescan(b)
+    return {}
 
 
 def rescan(b):

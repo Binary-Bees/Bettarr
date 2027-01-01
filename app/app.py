@@ -22,7 +22,7 @@ SETUP_CODE = secrets.token_hex(4)
 NAMES = {"radarr": "Radarr", "sonarr": "Sonarr"}
 COOKIE = "bettarr"
 DAYS = 90
-VERSION = "3.0"
+VERSION = "3.1"
 # Changing the password signs every device out.
 def signing_key(password):
     return hashlib.scrypt(password.encode(), salt=b"bettarr-cookie", n=16384, r=8, p=1)
@@ -30,12 +30,12 @@ def signing_key(password):
 
 SIGN_KEY = signing_key(PASSWORD)
 MANIFEST = json.dumps({"name": "Bettarr", "short_name": "Bettarr", "start_url": "/", "display": "standalone",
-                       "background_color": "#14171c", "theme_color": "#14171c",
+                       "background_color": "#0f172a", "theme_color": "#0f172a",
                        "icons": [
                            {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
                            {"src": "/icon-512.webp", "sizes": "512x512", "type": "image/webp"},
                            {"src": "/icon-512.webp", "sizes": "512x512", "type": "image/webp", "purpose": "maskable"}]}).encode()
-IMAGES = {"/logo.webp": "image/webp", "/icon-192.png": "image/png", "/icon-512.webp": "image/webp"}
+IMAGES = {"/logo.webp": "image/webp", "/logo-dark.webp": "image/webp", "/icon-192.png": "image/png", "/icon-512.webp": "image/webp"}
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # Reasons that only mean "this is not better than what you have".
 NOT_UPGRADE = re.compile(r"not (an?|a quality revision|a custom format) ?.*upgrade|existing file.*(preferred|better|equal)", re.I)
@@ -528,6 +528,8 @@ def route_get(path, q):
         return features.failures()
     if path == "/api/requests":
         return features.requests()
+    if path == "/api/disks":
+        return features.disks()
     if path == "/api/languages":
         return features.languages()
     if path == "/api/folders":
@@ -551,6 +553,8 @@ def route_post(path, b):
         return start_job(features.retry, b)
     if path == "/api/rescan":
         return features.rescan(b)
+    if path == "/api/usefolder":
+        return start_job(features.use_folder, b)
     if path == "/api/link":
         return start_job(features.link, b)
     if path == "/api/discard":
