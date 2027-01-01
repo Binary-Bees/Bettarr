@@ -1,26 +1,31 @@
 name: bettarr
 
+# Every setting comes from environment variables (a .env file, or Portainer's
+# "Environment variables" box), so your details never go into Git.
 services:
   bettarr:
     build: .
-    image: bettarr
+    image: bettarr:3.1             # changes with each version, so an update gets built
     container_name: bettarr
-    user: "1000:1000"              # the user that owns ./config (run `id` to see yours)
+    user: "${PUID:-1000}:${PGID:-1000}"   # the user that owns your config folder (run `id`)
     restart: unless-stopped
     init: true
     ports:
-      - "8095:8095"
+      - "${PORT:-8095}:8095"
     environment:
-      # Leave empty to set everything on the first-time setup page instead.
-      APP_PASSWORD: ""             # 10 characters or more
-      RADARR_URL: ""               # for example http://host.docker.internal:7878
-      SONARR_URL: ""               # for example http://host.docker.internal:8989
-      RADARR_API_KEY: ""
-      SONARR_API_KEY: ""
+      # Leave all of these empty to set Bettarr up on its first-time setup page instead.
+      APP_PASSWORD: "${APP_PASSWORD:-}"    # 10 characters or more
+      RADARR_URL: "${RADARR_URL:-}"        # for example http://host.docker.internal:7878
+      SONARR_URL: "${SONARR_URL:-}"
+      RADARR_API_KEY: "${RADARR_API_KEY:-}"
+      SONARR_API_KEY: "${SONARR_API_KEY:-}"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
-      - ./config:/config
+      - "${CONFIG_DIR:-./config}:/config"
+      # Optional, read-only: Radarr's and Sonarr's config.xml, so you don't have to paste keys.
+      - "${RADARR_CONFIG:-/dev/null}:/keys/radarr.xml:ro"
+      - "${SONARR_CONFIG:-/dev/null}:/keys/sonarr.xml:ro"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     logging:

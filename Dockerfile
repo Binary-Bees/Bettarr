@@ -1,5 +1,6 @@
 FROM python:3.13-alpine
 COPY app/ /app/
+RUN chmod -R a+rX /app
 ENV DATA_DIR=/config PYTHONDONTWRITEBYTECODE=1
 RUN mkdir /config && chown 1000:1000 /config
 USER 1000:1000

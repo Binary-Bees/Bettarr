@@ -38,6 +38,14 @@ Open `http://<your-server>:8095`. The first time, it asks for a setup code.
 Find it with `docker logs bettarr`. Then choose a password and paste your Radarr and
 Sonarr API keys (Settings, General in each app).
 
+### With Portainer
+
+Add a stack, choose **Repository**, and enter this repository's address. Under
+**Environment variables** set `CONFIG_DIR` to a folder on your server (needed,
+because a relative folder would land inside Portainer's own copy), `PUID` and
+`PGID` to its owner, and optionally the other values listed in `docker-compose.yml`.
+To update later, open the stack and choose **Pull and redeploy**.
+
 ## What it changes
 
 Bettarr never moves, renames or deletes files in your library itself. It asks Radarr
