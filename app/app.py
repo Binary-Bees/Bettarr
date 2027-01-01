@@ -22,7 +22,7 @@ SETUP_CODE = secrets.token_hex(4)
 NAMES = {"radarr": "Radarr", "sonarr": "Sonarr"}
 COOKIE = "bettarr"
 DAYS = 90
-VERSION = "3.6"
+VERSION = "3.7"
 # Changing the password signs every device out.
 def signing_key(password):
     return hashlib.scrypt(password.encode(), salt=b"bettarr-cookie", n=16384, r=8, p=1)
