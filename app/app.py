@@ -22,7 +22,7 @@ SETUP_CODE = secrets.token_hex(4)
 NAMES = {"radarr": "Radarr", "sonarr": "Sonarr"}
 COOKIE = "bettarr"
 DAYS = 90
-VERSION = "3.3"
+VERSION = "3.4"
 # Changing the password signs every device out.
 def signing_key(password):
     return hashlib.scrypt(password.encode(), salt=b"bettarr-cookie", n=16384, r=8, p=1)
@@ -161,7 +161,7 @@ def movies():
     goal, good = goals("radarr"), features.good_ids("radarr")
     return [{"good": m["id"] in good, "id": m["id"], "title": m["title"], "sort": m.get("sortTitle") or m["title"].lower(),
              "year": m.get("year"), "minutes": m.get("runtime") or 0, "profile": m.get("qualityProfileId"),
-             "path": host_path((m.get("movieFile") or {}).get("path") or m.get("path")),
+             "path": host_path((m.get("movieFile") or {}).get("path") or m.get("path")), "root": host_path((m.get("rootFolderPath") or "").rstrip("/")),
              "overview": m.get("overview") or "", "file": unmark(mark(slim_file(m.get("movieFile")), goal.get(m.get("qualityProfileId"), 0)), m["id"] in good)}
             for m in call("radarr", "movie")]
 
@@ -171,7 +171,7 @@ def shows():
     for s in call("sonarr", "series"):
         st = s.get("statistics") or {}
         out.append({"id": s["id"], "title": s["title"], "sort": s.get("sortTitle") or s["title"].lower(),
-                    "year": s.get("year"), "profile": s.get("qualityProfileId"), "overview": s.get("overview") or "", "path": host_path(s.get("path")),
+                    "year": s.get("year"), "profile": s.get("qualityProfileId"), "overview": s.get("overview") or "", "path": host_path(s.get("path")), "root": host_path((s.get("rootFolderPath") or "").rstrip("/")),
                     "have": st.get("episodeFileCount", 0), "total": st.get("episodeCount", 0),
                     "size": st.get("sizeOnDisk", 0),
                     "good": sum(m["series"] == s["id"] for m in marks.values())})
