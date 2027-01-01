@@ -22,7 +22,7 @@ SETUP_CODE = secrets.token_hex(4)
 NAMES = {"radarr": "Radarr", "sonarr": "Sonarr"}
 COOKIE = "bettarr"
 DAYS = 90
-VERSION = "3.2"
+VERSION = "3.3"
 # Changing the password signs every device out.
 def signing_key(password):
     return hashlib.scrypt(password.encode(), salt=b"bettarr-cookie", n=16384, r=8, p=1)
@@ -35,7 +35,7 @@ MANIFEST = json.dumps({"name": "Bettarr", "short_name": "Bettarr", "start_url": 
                            {"src": "/icon-192.png?v=32", "sizes": "192x192", "type": "image/png"},
                            {"src": "/icon-512.webp?v=32", "sizes": "512x512", "type": "image/webp"},
                            {"src": "/icon-512.webp?v=32", "sizes": "512x512", "type": "image/webp", "purpose": "maskable"}]}).encode()
-IMAGES = {"/logo.webp": "image/webp", "/icon-192.png": "image/png", "/icon-512.webp": "image/webp"}
+IMAGES = {"/logo.webp": "image/webp", "/icon-192.png": "image/png", "/favicon.png": "image/png", "/icon-512.webp": "image/webp"}
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # Reasons that only mean "this is not better than what you have".
 NOT_UPGRADE = re.compile(r"not (an?|a quality revision|a custom format) ?.*upgrade|existing file.*(preferred|better|equal)", re.I)
@@ -148,10 +148,20 @@ def unmark(f, good):
     return f
 
 
+def host_path(p):
+    """Radarr and Sonarr see folders inside their containers. PATH_MAP="/movies=/mnt/Movies;..." shows the real ones."""
+    pairs = (x.split("=", 1) for x in os.environ.get("PATH_MAP", "").split(";") if "=" in x)
+    for inside, outside in sorted(((a.strip().rstrip("/"), b.strip().rstrip("/")) for a, b in pairs), key=lambda x: -len(x[0])):
+        if inside and p and (p == inside or p.startswith(inside + "/")):
+            return outside + p[len(inside):]
+    return p or ""
+
+
 def movies():
     goal, good = goals("radarr"), features.good_ids("radarr")
     return [{"good": m["id"] in good, "id": m["id"], "title": m["title"], "sort": m.get("sortTitle") or m["title"].lower(),
              "year": m.get("year"), "minutes": m.get("runtime") or 0, "profile": m.get("qualityProfileId"),
+             "path": host_path((m.get("movieFile") or {}).get("path") or m.get("path")),
              "overview": m.get("overview") or "", "file": unmark(mark(slim_file(m.get("movieFile")), goal.get(m.get("qualityProfileId"), 0)), m["id"] in good)}
             for m in call("radarr", "movie")]
 
@@ -161,7 +171,7 @@ def shows():
     for s in call("sonarr", "series"):
         st = s.get("statistics") or {}
         out.append({"id": s["id"], "title": s["title"], "sort": s.get("sortTitle") or s["title"].lower(),
-                    "year": s.get("year"), "profile": s.get("qualityProfileId"), "overview": s.get("overview") or "",
+                    "year": s.get("year"), "profile": s.get("qualityProfileId"), "overview": s.get("overview") or "", "path": host_path(s.get("path")),
                     "have": st.get("episodeFileCount", 0), "total": st.get("episodeCount", 0),
                     "size": st.get("sizeOnDisk", 0),
                     "good": sum(m["series"] == s["id"] for m in marks.values())})
@@ -227,6 +237,17 @@ def releases(app, params):
                     "languages": [l["name"] for l in r.get("languages") or []],
                     "season": bool(r.get("fullSeason")), "weight": r.get("releaseWeight", 0),
                     "allowed": r.get("downloadAllowed", True) and not other, "why": why})
+    if not out:
+        try:
+            order = ("IndexerSearchCheck", "IndexerStatusCheck", "IndexerLongTermStatusCheck")
+            down = [h["message"] for h in sorted((h for h in call(app, "health") if h.get("source") in order),
+                                                 key=lambda h: order.index(h["source"]))]
+        except Oops:
+            down = []
+        if down:
+            name = "Radarr" if app == "radarr" else "Sonarr"
+            raise Oops(f"{name} has a problem with its search sources, so nothing was searched. Check that Prowlarr "
+                       f"or your indexers are running. {name} says: {down[0]}", 502)
     return features.annotate(app, sorted(out, key=lambda r: r["weight"]))
 
 

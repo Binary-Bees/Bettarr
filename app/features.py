@@ -453,7 +453,7 @@ def disks():
                 p = root["path"].rstrip("/")
                 under = [d for d in spaces if (p + "/").startswith(d["path"].rstrip("/") + "/")]
                 d = max(under, key=lambda d: len(d["path"]), default={})
-                out[p] = {"path": p, "free": root.get("freeSpace") or d.get("freeSpace") or 0,
+                out[p] = {"path": core.host_path(p), "free": root.get("freeSpace") or d.get("freeSpace") or 0,
                           "total": d.get("totalSpace") or 0}
         except core.Oops:
             pass
