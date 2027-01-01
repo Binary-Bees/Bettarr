@@ -5,7 +5,7 @@ name: bettarr
 services:
   bettarr:
     build: .
-    image: bettarr:3.5             # changes with each version, so an update gets built
+    image: bettarr:3.6             # changes with each version, so an update gets built
     container_name: bettarr
     user: "${PUID:-1000}:${PGID:-1000}"   # the user that owns your config folder (run `id`)
     restart: unless-stopped
