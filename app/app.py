@@ -22,7 +22,7 @@ SETUP_CODE = secrets.token_hex(4)
 NAMES = {"radarr": "Radarr", "sonarr": "Sonarr"}
 COOKIE = "bettarr"
 DAYS = 90
-VERSION = "3.1"
+VERSION = "3.2"
 # Changing the password signs every device out.
 def signing_key(password):
     return hashlib.scrypt(password.encode(), salt=b"bettarr-cookie", n=16384, r=8, p=1)
@@ -32,10 +32,10 @@ SIGN_KEY = signing_key(PASSWORD)
 MANIFEST = json.dumps({"name": "Bettarr", "short_name": "Bettarr", "start_url": "/", "display": "standalone",
                        "background_color": "#0f172a", "theme_color": "#0f172a",
                        "icons": [
-                           {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
-                           {"src": "/icon-512.webp", "sizes": "512x512", "type": "image/webp"},
-                           {"src": "/icon-512.webp", "sizes": "512x512", "type": "image/webp", "purpose": "maskable"}]}).encode()
-IMAGES = {"/logo.webp": "image/webp", "/logo-dark.webp": "image/webp", "/icon-192.png": "image/png", "/icon-512.webp": "image/webp"}
+                           {"src": "/icon-192.png?v=32", "sizes": "192x192", "type": "image/png"},
+                           {"src": "/icon-512.webp?v=32", "sizes": "512x512", "type": "image/webp"},
+                           {"src": "/icon-512.webp?v=32", "sizes": "512x512", "type": "image/webp", "purpose": "maskable"}]}).encode()
+IMAGES = {"/logo.webp": "image/webp", "/icon-192.png": "image/png", "/icon-512.webp": "image/webp"}
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 # Reasons that only mean "this is not better than what you have".
 NOT_UPGRADE = re.compile(r"not (an?|a quality revision|a custom format) ?.*upgrade|existing file.*(preferred|better|equal)", re.I)
